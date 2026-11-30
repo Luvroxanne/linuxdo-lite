@@ -83,7 +83,7 @@
   "side_panel": {
     "default_path": "sidepanel.html"
   },
-  "version": "1.7.9",
+  "version": "1.8.0",
   "web_accessible_resources": [
     {
       "matches": [

@@ -3,7 +3,7 @@
 const DEFAULTS = {
   theme: 'default', newTab: true, showTime: true, showFloor: false,
   hideSignature: true, hideImages: false, onlyOP: false, privacy: false,
-  blockUsers: '', blockKeywords: '', quickReplies: '感谢分享！\n学习了，收藏了\n+1，支持一下',
+  blockUsers: '', blockKeywords: '', quickReplies: '感谢分享！\n学习了，收藏了\n+1，支持一下', quickReplyBtn: true,
   customCSS: '', bossKey: true, openSidebarOnClick: true, floatSidebar: false, floatOpen: false,
   upstreamIM: false, upstreamSkin: 'dingtalk', upstreamVersion: '1.3.7', hideRead: true, readBoost: true, autoCF: true,
   aiStyle: 'brief'
@@ -303,17 +303,129 @@ function enhancePosts() {
   });
 }
 
-// --- 快捷回复：发帖框上面加一排按钮，点一下插进去 ---
+// --- 快捷回复：发帖框上面加一排按钮 + 帖子页右侧浮动入口 ---
+function getQuickReplies() {
+  return String(S.quickReplies || '').split('\n').map(x => x.trim()).filter(Boolean);
+}
+// 只在回复框真正可见时才算“已打开”；Discourse 的编辑框关闭时仍在 DOM 里
+function findComposerArea() {
+  const list = document.querySelectorAll('.d-editor-input, textarea#reply-control textarea');
+  for (const el of list) if (el.getClientRects().length) return el;
+  return null;
+}
+function insertQuickReply(text) {
+  const area = findComposerArea();
+  if (!area) return false;
+  // 用户本来就在编辑框里 -> 插到光标处；从按钮点进来 -> 追加到末尾
+  const wasFocused = document.activeElement === area;
+  area.focus();
+  if (typeof area.setRangeText === 'function') {
+    const start = wasFocused && area.selectionStart != null ? area.selectionStart : area.value.length;
+    const end = wasFocused && area.selectionEnd != null ? area.selectionEnd : start;
+    const before = area.value.slice(0, start);
+    const glue = before && !before.endsWith('\n') ? '\n' : '';
+    area.setRangeText(glue + text, start, end, 'end');
+    area.dispatchEvent(new Event('input', { bubbles: true }));
+  } else if (area.isContentEditable) {
+    document.execCommand('insertText', false, text);
+  } else {
+    area.value = (area.value ? area.value + '\n' : '') + text;
+    area.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  area.focus();
+  return true;
+}
+let qrOpenTimer = null;
+let qrOpening = false;
+function qrNote(msg) {
+  const pop = document.getElementById('ld-qr-pop');
+  if (!pop) return;
+  let n = pop.querySelector('.ld-qr-note');
+  if (!n) { n = document.createElement('div'); n.className = 'ld-qr-note'; pop.appendChild(n); }
+  n.textContent = msg;
+}
+// 点快捷回复：编辑框开着就直接插到光标处，没开就先点“回复”再等编辑框出现
+function openQuickReply(text) {
+  if (insertQuickReply(text)) return;
+  const createBtn = document.querySelector(
+    '#topic-footer-buttons button.create, .topic-footer-main-buttons button.create, ' +
+    '.timeline-footer-controls button.create, button[title="开始撰写此话题的回复"], ' +
+    '#topic-footer-buttons button[title*="开始撰写"], .timeline-footer-controls button[title*="开始撰写"]'
+  );
+  if (!createBtn) { qrNote('没找到回复按钮，请先登录，或手动点“回复”后再点快捷回复。'); return; }
+  qrOpening = true;
+  createBtn.click();
+  clearTimeout(qrOpenTimer);
+  let tries = 0;
+  const retry = () => {
+    if (insertQuickReply(text)) { qrOpening = false; const pop = document.getElementById('ld-qr-pop'); if (pop) pop.remove(); return; }
+    if (++tries > 25) { qrOpening = false; qrNote('回复框打开较慢，请等回复框出现后再点一次。'); return; }
+    qrOpenTimer = setTimeout(retry, 150);
+  };
+  qrOpenTimer = setTimeout(retry, 200);
+}
+function toggleQuickReplyPanel() {
+  const old = document.getElementById('ld-qr-pop');
+  if (old) { old.remove(); return; }
+  const replies = getQuickReplies();
+  if (!replies.length) return;
+  const pop = document.createElement('div'); pop.id = 'ld-qr-pop';
+  pop.dataset.sig = replies.join('\n');
+  const head = document.createElement('div'); head.className = 'ld-qr-head';
+  head.innerHTML = '<b>快捷回复</b><span>点一条自动填入回复框</span>';
+  pop.appendChild(head);
+  replies.forEach(txt => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'ld-qr-item';
+    b.textContent = txt; b.title = txt;
+    b.onclick = () => openQuickReply(txt);
+    pop.appendChild(b);
+  });
+  document.body.appendChild(pop);
+}
+let qrOutsideBound = false;
+function onQrDocClick(e) {
+  if (qrOpening) return;
+  const pop = document.getElementById('ld-qr-pop');
+  if (!pop) return;
+  const btn = document.getElementById('ld-qr-btn');
+  if (pop.contains(e.target) || (btn && btn.contains(e.target))) return;
+  pop.remove();
+}
+// 帖子页右下角浮动入口；只在有快捷回复且开关打开时出现
+function ensureQuickReplyEntry() {
+  const isTopic = /^\/t\/[^/]+\/\d+/.test(location.pathname);
+  const replies = getQuickReplies();
+  const on = isTopic && S.quickReplyBtn !== false && replies.length > 0;
+  let btn = document.getElementById('ld-qr-btn');
+  if (!on) {
+    if (btn) btn.remove();
+    const pop = document.getElementById('ld-qr-pop'); if (pop) pop.remove();
+    return;
+  }
+  if (!btn) {
+    btn = document.createElement('button'); btn.id = 'ld-qr-btn'; btn.type = 'button'; btn.textContent = '快捷回复';
+    btn.title = '快捷回复：点一条自动填入回复框';
+    btn.onclick = toggleQuickReplyPanel;
+    document.body.appendChild(btn);
+  }
+  if (!qrOutsideBound) { qrOutsideBound = true; document.addEventListener('click', onQrDocClick, true); }
+  const pop = document.getElementById('ld-qr-pop');
+  if (pop && pop.dataset.sig !== replies.join('\n')) pop.remove();
+}
 function enhanceComposer() {
   const area = document.querySelector('.d-editor-input, textarea#reply-control textarea');
-  const bar = document.querySelector('#reply-control, .composer-fields');
-  if (!area || document.getElementById('ld-qr-bar')) return;
-  const replies = S.quickReplies.split('\n').map(x => x.trim()).filter(Boolean);
-  if (!replies.length) return;
-  const div = document.createElement('div'); div.id = 'ld-qr-bar';
+  const replies = getQuickReplies();
+  const old = document.getElementById('ld-qr-bar');
+  if (!area || !replies.length) { if (old) old.remove(); return; }
+  const sig = replies.join('\n');
+  if (old && old.dataset.sig === sig) return; // 回复列表没变就不动 DOM
+  if (old) old.remove();
+  const div = document.createElement('div'); div.id = 'ld-qr-bar'; div.dataset.sig = sig;
   replies.forEach(txt => {
-    const b = document.createElement('button'); b.type = 'button'; b.textContent = txt.slice(0, 12);
-    b.onclick = () => { area.value = (area.value ? area.value + '\n' : '') + txt; area.dispatchEvent(new Event('input', { bubbles: true })); area.focus(); };
+    const b = document.createElement('button'); b.type = 'button';
+    b.textContent = txt.length > 14 ? txt.slice(0, 14) + '…' : txt;
+    b.title = txt;
+    b.onclick = () => insertQuickReply(txt);
     div.appendChild(b);
   });
   area.parentElement.insertBefore(div, area);
@@ -359,7 +471,7 @@ document.addEventListener('keydown', e => {
   if (S.bossKey && e.altKey && (e.key === 'm' || e.key === 'M' || e.key === 'ß')) { e.preventDefault(); toggleMoyu(); }
   if (e.altKey && (e.key === 's' || e.key === 'S') && /^\/t\/[^/]+\/\d+/.test(location.pathname)) { e.preventDefault(); toggleAiPanel(); }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); }
-  if (e.key === 'Escape') { const ov = document.getElementById('ld-search-overlay'); if (ov) ov.remove(); if (aiPanel && !aiPanel.overlay.hidden) closeAiPanel(); }
+  if (e.key === 'Escape') { const ov = document.getElementById('ld-search-overlay'); if (ov) ov.remove(); const qr = document.getElementById('ld-qr-pop'); if (qr) qr.remove(); if (aiPanel && !aiPanel.overlay.hidden) closeAiPanel(); }
 });
 
 // --- 页内悬浮侧栏：进 linux.do 就自动出现，记住开/合状态，不用点图标 ---
@@ -810,6 +922,7 @@ function runAll() {
     enhanceList();
     enhancePosts();
     if (S.quickReplies) enhanceComposer();
+    ensureQuickReplyEntry();
     ensureButtons();
     ensureAiEntry();
     applyPrivacy();

@@ -6,7 +6,7 @@ const listEl = $('list'), statusEl = $('status');
 const DEFAULTS = {
   theme: 'default', newTab: true, showTime: true, showFloor: false,
   hideSignature: true, hideImages: false, onlyOP: false, privacy: false,
-  blockUsers: '', blockKeywords: '', quickReplies: '感谢分享！\n学习了，收藏了\n+1，支持一下',
+  blockUsers: '', blockKeywords: '', quickReplies: '感谢分享！\n学习了，收藏了\n+1，支持一下', quickReplyBtn: true,
   customCSS: '', bossKey: true, openSidebarOnClick: true, floatSidebar: false, floatOpen: false,
   upstreamIM: false, upstreamSkin: 'dingtalk', upstreamVersion: '1.3.7', hideRead: true, readBoost: true, autoCF: true,
   aiProvider: 'openai', aiKey: '', aiModel: 'gpt-4o-mini', aiBaseUrl: 'https://api.openai.com/v1', aiStyle: 'brief',
@@ -475,7 +475,7 @@ async function loadSettings() {
   set('set-blockUsers', settings.blockUsers); set('set-blockKeywords', settings.blockKeywords);
   set('set-aiProvider', settings.aiProvider || 'openai'); set('set-aiKey', settings.aiKey || ''); set('set-aiModel', settings.aiModel || 'gpt-4o-mini'); set('set-aiBaseUrl', settings.aiBaseUrl || 'https://api.openai.com/v1'); set('set-aiStyle', settings.aiStyle || 'brief');
   set('set-ldcLinks', settings.ldcLinks || '');
-  set('set-quickReplies', settings.quickReplies); set('set-customCSS', settings.customCSS);
+  set('set-quickReplies', settings.quickReplies); chk('set-quickReplyBtn', settings.quickReplyBtn !== false); set('set-customCSS', settings.customCSS);
   document.body.classList.toggle('theme-dark', settings.theme === 'dark');
   syncThemeGrid(settings.theme);
   syncAllChipEditors();
@@ -496,7 +496,7 @@ async function saveSettings() {
     newTab: checked('set-newTab'), showTime: checked('set-showTime'),
     showFloor: checked('set-showFloor'), hideSignature: checked('set-hideSignature'), hideImages: checked('set-hideImages'),
     bossKey: checked('set-bossKey'), privacy: checked('set-privacy'), openSidebarOnClick: checked('set-openSidebarOnClick'), floatSidebar: checked('set-floatSidebar'), floatOpen: settings.floatOpen !== false, hideRead: checked('set-hideRead'), readBoost: checked('set-readBoost'), autoCF: checked('set-autoCF'), blockUsers: val('set-blockUsers'), blockKeywords: val('set-blockKeywords'),
-    quickReplies: val('set-quickReplies'), customCSS: val('set-customCSS'), onlyOP: settings.onlyOP,
+    quickReplies: val('set-quickReplies'), quickReplyBtn: checked('set-quickReplyBtn'), customCSS: val('set-customCSS'), onlyOP: settings.onlyOP,
     aiProvider: val('set-aiProvider') || 'openai', aiKey: val('set-aiKey') || '', aiModel: val('set-aiModel') || 'gpt-4o-mini', aiBaseUrl: val('set-aiBaseUrl') || 'https://api.openai.com/v1', aiStyle: val('set-aiStyle') || 'brief',
     ldcLinks: val('set-ldcLinks') || ''
   };
@@ -661,7 +661,7 @@ function bindSettings() {
   let inputSaveTimer = null;
   const saveOnInput = () => { clearTimeout(inputSaveTimer); inputSaveTimer = setTimeout(saveSettings, 250); };
   ['set-theme', 'set-newTab', 'set-showTime', 'set-showFloor', 'set-hideSignature', 'set-hideImages', 'set-bossKey', 'set-privacy', 'set-openSidebarOnClick', 'set-floatSidebar', 'set-hideRead', 'set-readBoost', 'set-autoCF', 'set-aiProvider', 'set-aiKey', 'set-aiModel', 'set-aiBaseUrl', 'set-aiStyle', 'set-ldcLinks',
-   'set-blockUsers', 'set-blockKeywords', 'set-quickReplies', 'set-customCSS'].forEach(id => {
+   'set-blockUsers', 'set-blockKeywords', 'set-quickReplies', 'set-quickReplyBtn', 'set-customCSS'].forEach(id => {
     const el = $(id);
     if (!el) return;
     el.addEventListener('change', saveSettings);
