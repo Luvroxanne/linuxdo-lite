@@ -10,19 +10,36 @@
   <div class="tabs">
     <button id="tab-top" class="active">最热</button>
     <button id="tab-new">最新</button>
+    <button id="tab-unread" title="已登录账号的未读跟踪帖">未读</button>
   </div>
   <div class="header-actions">
-    <button id="open-site" class="btn-ghost">打开论坛</button>
+    <button id="open-site" class="btn-ghost">论坛</button>
     <button id="refresh" class="btn-icon" title="刷新">↻</button>
   </div>
 </header>
+<div id="cat-bar" class="cat-bar" hidden></div>
+<div id="watch-bar" class="watch-bar" hidden></div>
 <div id="status"></div>
 <div id="read-bar"></div>
+<div id="ai-summary-result" hidden></div>
 <div id="list"></div>
+<div id="load-more-wrap" class="load-more-wrap" hidden>
+  <button id="load-more-btn" type="button">加载下一页</button>
+</div>
 <footer>
   <button id="open-sidepanel">侧边栏 →</button>
   <span id="time"></span>
 </footer>
+<div id="boss-side-mask" class="boss-side-mask" hidden>
+  <div class="boss-mask-head">📋 今日待办备忘录</div>
+  <ul class="boss-mask-list">
+    <li>✓ 核对本周迭代排期与接口文档</li>
+    <li>□ 整理线上巡检记录并同步群组</li>
+    <li>□ 补充边界用例与回归验证清单</li>
+  </ul>
+  <button type="button" id="boss-side-exit" class="boss-mask-exit">恢复视图（Alt+M）</button>
+</div>
+<script src="utils.js"></script>
 <script src="ai-summary.js"></script>
 <script src="popup.js"></script>
 </body>

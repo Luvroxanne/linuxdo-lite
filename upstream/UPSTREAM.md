@@ -16,13 +16,10 @@
 上游全文件只用到了一个油猴 API：`GM_xmlhttpRequest`，只在拉
 `https://connect.linux.do/` 信任级别卡片时用一次。
 其余全部是 `localStorage` + DOM + fetch，和普通网页脚本一样。
-所以扩展里用 `upstream/gm-shim.js` 给它补一个 fetch 版的
-`GM_xmlhttpRequest` 就能跑，不用改上游代码一行。
-
-唯一降级：`connect.linux.do` 是跨域，页面里的 fetch 会被 CORS 拦，
-那一个信任级别功能在扩展里可能会失败，上游代码是 reject 后降级，
-不影响皮肤本身。油猴版用 GM_xmlhttpRequest 可以跨域，所以那一个
-功能在油猴里能跑，在扩展里不一定。
+所以扩展里用 `upstream/gm-im-shim.js` 给它补一个支持跨域桥接的
+`GM_xmlhttpRequest` 就能跑，不用改上游代码一行：同源请求直接走页面 `fetch`，
+跨域读取 `connect.linux.do` / `credit.linux.do` 时通过 `content.js` 转发到扩展后台执行，
+完整保留信任级别卡片能力。
 
 旧的独立版 `linuxdo-dingtalk.user.js`（0.5.0）和
 `linuxdo-feishu.user.js`（0.3.0）上游已停止更新，README 明确说
@@ -30,18 +27,7 @@
 
 ## 版本更新
 
-上游更新时，有两种更新办法：
-
-1. **扩展里点更新（不用重装扩展）**：侧边栏设置里点
-   “检查上游更新”，扩展后台去拉最新的 raw 文件，存到
-   `chrome.storage.local` 的 `upstream_im_code` 里，下次进论坛
-   就用新版。原版文件还在包里当兜底。
-2. **我重新打包**：让我重新从 GitHub 拉一份，打个新版 zip 给你，
-   覆盖安装就行。
-
-注意：你本地网络访问不了 GitHub，所以办法 1 在你那边
-（0dcloud / 直连被拦时）也可能拉不到，那时就用办法 2，
-我这边能访问 GitHub，拉下来打进包里给你。
+因 `linux.do` 的 CSP 策略禁止内联脚本注入，扩展始终通过外链方式加载随包捆绑的 `upstream/linuxdo-im.user.js`。当上游发布新版时，随扩展新 Release 一并更新打包即可。
 
 ---
 

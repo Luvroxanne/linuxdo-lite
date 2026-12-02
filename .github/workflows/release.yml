@@ -16,10 +16,14 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Read version from manifest.json
+      - name: Verify version from manifest.json
         id: meta
         run: |
           VERSION=$(node -p "require('./manifest.json').version")
+          if [[ "${GITHUB_REF_TYPE}" == "tag" && "${GITHUB_REF_NAME}" != "v$VERSION" ]]; then
+            echo "::error::Git tag (${GITHUB_REF_NAME}) 与 manifest.json 版本 (v$VERSION) 不一致"
+            exit 1
+          fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
 
@@ -28,14 +32,15 @@ jobs:
           node tests/update-check.test.js
           node tests/ai-summary.test.js
           node tests/auto-fetch.test.js
+          node tests/lstation-features.test.js
 
       - name: Package Chrome extension zip
         run: |
           mkdir -p build
           zip -r -9 build/linuxdo-lite.zip \
-            manifest.json background.js content.js content.css \
+            manifest.json utils.js background.js content.js content.css \
             popup.html popup.css popup.js sidepanel.html ai-summary.js \
-            same-origin-fetch.js upstream-loader.js README.md \
+            same-origin-fetch.js upstream-loader.js README.md LICENSE \
             icons/ upstream/
 
       - name: Publish GitHub Release

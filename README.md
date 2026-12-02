@@ -2,98 +2,111 @@
 
 [![Download Latest Release](https://img.shields.io/badge/下载最新版-linuxdo--lite.zip-0ea5e9?style=for-the-badge&logo=googlechrome&logoColor=white)](https://github.com/Luvroxanne/linuxdo-lite/releases/latest/download/linuxdo-lite.zip)
 [![Releases](https://img.shields.io/github/v/release/Luvroxanne/linuxdo-lite?style=for-the-badge&label=版本)](https://github.com/Luvroxanne/linuxdo-lite/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-10b981?style=for-the-badge)](LICENSE)
 
-轻量、低内存的 Chrome / Edge 浏览器扩展，专为 [LINUX DO](https://linux.do) 打造：侧边栏刷帖、信任等级与 LDC 积分进度、多套摸鱼/IM 外观、自动读帖、AI 速读与全场景屏蔽过滤。
+专为 **[LINUX DO](https://linux.do)** 打造的轻量、低内存 Chrome / Edge 浏览器扩展：原生侧边栏刷帖、板块快筛、**免开帖 AI 速读（自动提炼高赞评论并过滤前排水楼）**、福利/关键词蹲帖提醒、Lv3 近 100 天精确进度与 LDC 积分看板，以及钉钉/飞书/企微全链路摸鱼伪装。
 
-当前版本：v1.8.0
+当前版本：**v1.9.0**
 
-## 下载与安装
+---
 
-> 未上架 Chrome 网上应用店，Chrome 的安全策略不允许从 GitHub 点一下就装进浏览器。所以这里能做到的是“一键下载”，安装仍需手动“加载已解压的扩展程序”，30 秒，全程不用命令行。
+## 为什么选择 LinuxDo Lite？
 
-### 下载最新版
+| 痛点场景 | LinuxDo 看帖 Lite 的做法 |
+| :--- | :--- |
+| **浏览器常驻扩展卡顿、占内存** | **零构建纯原生 MV3**：后台按需唤醒（0 常驻内存），隐藏标签页自动挂起 DOM 观察，精简列表缓存体积 ~85%。 |
+| **标题党/几百楼长帖不想挨个点开** | **侧边栏免开帖 AI 速读**：每条帖子旁点 `✦` 直接拉正文与 Discourse 高赞精选（自动过滤“前排/插眼/感谢分享”水楼），看完 5 秒总结不感兴趣一键标已读划走。 |
+| **公益站 / 自建 NewAPI 跨域连不上** | **全兼容动态域名授权**：内置 DeepSeek、硅基流动、OpenRouter、OpenAI 预设，任意第三方中转 / NewAPI 公益站一键授权直连。 |
+| **总是错过抽奖、邀请码、限时福利** | **低功耗后台蹲帖监控**：支持关键词与 `/正则/` 监控，每 5 分钟静默扫描最新帖，命中即亮图标红点角标与桌面通知。 |
+| **查 Lv3 考核和 LDC 余额要开三个站** | **免开网页自动同步**：只开侧边栏也能后台静默过 Cloudflare，一屏聚合 `linux.do`、`connect.linux.do` 近 100 天差额进度条与 `credit.linux.do` 可用余额。 |
+| **按老板键切走了网页，右侧边栏还露馅** | **全链路摸鱼联动**：支持飞书/钉钉/企微 IM 外观（已打通跨域等级卡片）；按 `Alt+M` 同时把网页伪装成当月 Excel（含标签页标题与图标）并把侧边栏切换为待办备忘录。 |
 
-👉 **[下载最新版 `linuxdo-lite.zip`](https://github.com/Luvroxanne/linuxdo-lite/releases/latest/download/linuxdo-lite.zip)**
+---
 
-备用下载（还没发新版、上面链接 404 时用）：[下载 main 分支源码 zip](https://github.com/Luvroxanne/linuxdo-lite/archive/refs/heads/main.zip)，解压后是 `linuxdo-lite-main` 文件夹，安装时选这个内层文件夹。
+## 下载与安装（30 秒）
 
-### 安装（30 秒）
+> 暂未上架 Chrome 应用商店，下载解压后开启“开发者模式”加载即可，全程无需命令行。
 
-1. 下载上面的 `linuxdo-lite.zip`，解压到一个**固定文件夹**（例如 `D:\linuxdo-lite`），之后不要移动、不要删除这个文件夹。
-2. 打开 `chrome://extensions/`（Edge 为 `edge://extensions/`），开启右上角 **开发者模式**。
+### 1. 下载最新版
+
+👉 **[点击下载最新版 `linuxdo-lite.zip`](https://github.com/Luvroxanne/linuxdo-lite/releases/latest/download/linuxdo-lite.zip)**
+
+备用下载（尚未发布对应 Release 时使用）：[下载 main 分支源码 zip](https://github.com/Luvroxanne/linuxdo-lite/archive/refs/heads/main.zip)（解压后选择内层文件夹）。
+
+### 2. 加载到 Chrome / Edge
+
+1. 将 `linuxdo-lite.zip` 解压到一个**固定文件夹**（例如 `D:\linuxdo-lite`，后续不要移动或删除）。
+2. 打开 `chrome://extensions/`（Edge 打开 `edge://extensions/`），开启右上角 **开发者模式**。
 3. 点击 **加载已解压的扩展程序**，选择刚才解压的文件夹即可。
 
-### 手动更新（保留全部配置）
+### 3. 无缝更新（保留全部配置）
 
-Chrome 对“加载已解压的扩展”是按文件夹识别 ID 的，换目录等于换扩展，配置不会跟过去。所以更新前先备份：
+1. 打开侧边栏 → **设置 → 版本更新与配置备份 → 检查更新**。
+2. 发现新版后点击 **下载 vX.Y.Z**（扩展会自动先导出一份 `linuxdo-lite-backup.json` 备份，含 AI Key、蹲帖与屏蔽规则、收藏和已读记录）。
+3. 将新压缩包**解压覆盖原扩展目录**，回到扩展管理页点击刷新（↻），扩展 ID 不变，全部配置原样保留；若换了新目录，点击 **导入配置备份** 即可一键恢复。
 
-1. 侧边栏 → **设置 → 版本与更新 → 导出配置备份**（会得到一个 `linuxdo-lite-backup.json`，里面包含 AI Key、屏蔽规则、主题、快捷回复、收藏和已读记录）。
-2. 下载最新 `linuxdo-lite.zip` 并解压。
-3. **推荐：覆盖当前扩展所在的文件夹**（保持路径不变），然后到扩展页点一次刷新。扩展 ID 不变，配置自然还在。
-4. 如果解压到了新文件夹：加载新文件夹后，打开 **设置 → 版本与更新 → 导入配置备份**，选择刚才的 JSON 即可恢复全部配置。
-5. 点“下载新版 ZIP”时，扩展也会自动先导出一份配置备份，防止忘记。
+**命令行一键覆盖更新（已安装用户可选）：**
 
-### 一键下载并覆盖更新（已装过之后用）
-
-> 先按上面的“手动更新”导出一份配置备份；下面命令会覆盖固定目录并保留扩展 ID，所以配置通常不受影响。
-
-**Windows (PowerShell)：**
-
+Windows (PowerShell)：
 ```powershell
 $dir="$env:USERPROFILE\linuxdo-lite"; New-Item -ItemType Directory -Force $dir | Out-Null; Invoke-WebRequest "https://github.com/Luvroxanne/linuxdo-lite/releases/latest/download/linuxdo-lite.zip" -OutFile "$dir\pkg.zip"; Expand-Archive -Force "$dir\pkg.zip" $dir; Remove-Item "$dir\pkg.zip"; Write-Host "已更新到 $dir，请在 chrome://extensions/ 点击刷新按钮"
 ```
 
-**macOS / Linux：**
-
+macOS / Linux：
 ```bash
 mkdir -p ~/linuxdo-lite && curl -fsSL "https://github.com/Luvroxanne/linuxdo-lite/releases/latest/download/linuxdo-lite.zip" -o /tmp/linuxdo-lite.zip && unzip -oq /tmp/linuxdo-lite.zip -d ~/linuxdo-lite && rm -f /tmp/linuxdo-lite.zip && echo "已更新到 ~/linuxdo-lite，请在 chrome://extensions/ 点击刷新按钮"
 ```
 
-## 扩展内自动检查更新
+---
 
-1. 打开侧边栏 → **设置 → 版本与更新** → 点击 **检查更新**。
-2. 扩展会自动查询本仓库的 GitHub Releases（若尚未发布 Release 则自动回退检查 `main` 分支的 `manifest.json`）。
-3. 发现新版本后点击 **下载 vX.Y.Z**，将压缩包解压覆盖到原目录，并在 `chrome://extensions/` 点击刷新按钮（↻）即可完成无缝升级，所有本地设置、AI Key 和自定义链接均会保留。
+## 核心功能一览
 
-## 核心功能
+- **侧边栏刷帖 · 板块快筛 · 无限翻页**：支持 `最热 / 最新 / 未读` 切换，自动同步 L 站板块胶囊快筛（福利羊毛、开发调优、资源荟萃、前沿快讯、搞七捻三等），支持加载下一页、收藏夹与已读自动隐藏。
+- **免开帖 & 页内双入口 AI 速读**：
+  - 侧边栏列表每条右侧点 `✦` 免开帖直接生成速读卡，支持一键打开原帖或直接标已读移除；帖子页内点右下角 `✦ AI 速读`（或按 `Alt+S`）弹出沉浸式速读面板。
+  - 针对超过 35 楼的热帖自动拉取 `?filter=summary` 高赞精选回复并剔除纯水评，长帖 Map-Reduce 并发分段汇总 + 流式 Markdown 渲染 + 本地 7 天缓存秒开。
+- **福利 / 关键词蹲帖提醒**：支持普通词（如 `抽奖`、`公益`、`邀请码`）与正则表达式（如 `/送码|福利/`），自动联动黑名单排除干扰，命中时显示图标角标与系统通知，点击通知直达原帖。
+- **Lv3 近 100 天考核 & LDC 积分看板**：直观展示距离升级或保级还差哪几项指标、今日已读帖数、LDC 可用余额与今日实时未结转增量，支持自定义快捷外链。
+- **精准屏蔽与快捷交互**：
+  - **精确用户屏蔽**：按完整用户名精确匹配，彻底杜绝短名字子串误伤正常佬友；关键词支持 `/正则/` 并在添加时实时校验语法。
+  - **论坛页增强**：真实虚拟列表楼层号、只看楼主、`Ctrl+K` 快速搜帖、发帖框与右下角浮动快捷回复、隐私模式（头像变文字圆点、标题伪装为工作文档）。
+- **可选实验项 ReadBoost**：默认**关闭且不注入**，仅在用户确认社区规则风险并手动开启后加载。
 
-- **侧边栏看帖与已读隐藏**：支持最热/最新切换、收藏夹、自动隐藏已读帖子。被 Cloudflare 拦截时会自动开一个不激活的后台页过验证，取完即关；只打开插件、不打开 L 站也能刷新列表。
-- **等级与 LDC 积分看板**：打开等级页自动同步成员信息、Connect 近 100 天进度和 LDC 可用余额，无需手动刷新，也不用先打开 `connect.linux.do` / `credit.linux.do`；首次同步会自动开一个后台页过 Cloudflare。上次结果会缓存，下次打开先秒显再更新。
-- **ReadBoost 自动读帖**：集成 [LINUXDO ReadBoost v2.2](https://greasyfork.org/zh-CN/scripts/519843-linuxdo-readboost)（作者 Do），支持帖子页顶栏 `▶`/`⏹`、侧边栏启停与参数配置。默认不会自动运行；打开“自动运行”后进入帖子会自动刷阅读记录，存在账号风险。本扩展只修了“高级设置模式”无法保持开启的问题，并让风险提示常驻，其余逻辑未改。
-- **外观主题与摸鱼增强**：支持默认原版、钉钉/飞书/企微 IM（原样集成 [czm15053/linuxdo-idea-ui](https://github.com/czm15053/linuxdo-idea-ui) v1.3.7，MIT）、暗黑、护眼绿、摸鱼灰；提供老板键 `Alt+M`、隐私模式、只看楼主、楼层号、快捷回复（帖子页右侧浮动入口，点一条自动打开回复框并填入）与全场景用户/关键词屏蔽。
-- **AI 速读（v1.7 重做）**：在任意 linux.do 帖子页点右下角 **AI 速读**（或按 `Alt+S`）直接弹出速读卡，侧边栏也有入口。自动抓取标题、楼主正文和前 20 楼评论，长帖先分段速读再汇总；结果流式输出、Markdown 排版，给出「一句话结论 / 核心要点 / 讨论与分歧 / 值不值得读」。支持速读与深度两种风格，同一帖 7 天内命中本地缓存秒开，可复制、停止和重新生成。接口支持任意 OpenAI 兼容服务（OpenAI / DeepSeek / 本地反代），API Key 仅保存在本地并同步备份至 `chrome.storage.sync`。
+---
 
 ## 界面预览
 
 ### 侧边栏看帖
-
 ![侧边栏看帖](docs/screenshots/sidebar.png)
 
-### 等级 / LDC
-
+### 等级 / LDC 看板
 ![等级与 LDC](docs/screenshots/level.png)
 
-### 设置
-
+### 设置页
 ![设置页](docs/screenshots/settings.png)
 
-## 本地测试与发版
+---
+
+## 本地校验与发版
 
 ```bash
-# 运行自动化测试（验证版本号比对、Release/Manifest 更新检测与资源完整性）
+# 运行全部自动化测试（版本更新检测、AI 速读安全与分段、自动过 CF、L 站特色增强与白名单安全）
 node tests/update-check.test.js
+node tests/ai-summary.test.js
+node tests/auto-fetch.test.js
+node tests/lstation-features.test.js
 
-# 推送标签自动触发 GitHub Actions 打包并发布 Release
-git tag v1.8.0 && git push origin v1.8.0
+# 推送标签自动校验 manifest 版本并打包发布 GitHub Release
+git tag v1.9.0 && git push origin v1.9.0
 ```
 
-也可以在 GitHub 网页上发版：Actions → Build & Release LinuxDo Lite → Run workflow → Branch 选 main → Run workflow。
+---
 
-## 🙏 致谢
+## 🙏 致谢与开源协议
 
-感谢 [linux.do](https://linux.do/) 提供社区和测试环境，也感谢以下开源项目与作者：
+本项目基于 [MIT License](LICENSE) 开源。感谢 [LINUX DO](https://linux.do/) 社区及以下开源项目：
 
-- [linuxdo-scripts](https://github.com/anghunk/linuxdo-scripts) - L 站增强扩展，本项目的部分交互与实现思路参考了它（Apache-2.0）。
-- [LINUXDO ReadBoost](https://greasyfork.org/zh-CN/scripts/519843-linuxdo-readboost) - 自动读帖脚本，作者 Do；本项目集成 v2.2，并修复了高级设置无法保持开启的问题。
-- [linuxdo-idea-ui](https://github.com/czm15053/linuxdo-idea-ui) - 飞书 / 钉钉 / 企微 IM 外观（MIT），本项目集成 v1.3.7，仅做扩展内的加载适配。
-- [Discourse](https://www.discourse.org/) - L 站使用的论坛系统，本项目的接口与页面适配基于它。
+- [linuxdo-idea-ui](https://github.com/czm15053/linuxdo-idea-ui) — 飞书 / 钉钉 / 企微 IM 外观（MIT，集成 v1.3.7 并通过扩展后台打通跨域等级卡片）。
+- [linuxdo-scripts](https://github.com/anghunk/linuxdo-scripts) — 部分看帖交互思路参考（Apache-2.0）。
+- [LINUXDO ReadBoost](https://greasyfork.org/zh-CN/scripts/519843-linuxdo-readboost) — 可选读帖辅助模块（v2.2，默认关闭）。
+- [Discourse](https://www.discourse.org/) — 论坛底层系统与开放 JSON 接口。

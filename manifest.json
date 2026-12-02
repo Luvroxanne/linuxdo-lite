@@ -16,6 +16,7 @@
         "content.css"
       ],
       "js": [
+        "utils.js",
         "ai-summary.js",
         "content.js"
       ],
@@ -48,7 +49,7 @@
       "run_at": "document_idle"
     }
   ],
-  "description": "看帖 + 论坛增强 + 自动读帖。IM 外观原样引用 czm15053/linuxdo-idea-ui（MIT，v1.3.7），自动读帖原样引用 LINUXDO ReadBoost（v2.2）。",
+  "description": "专为 LINUX DO 打造的低内存侧边栏看帖扩展：免开帖 AI 速读、板块筛选、蹲帖提醒、Lv3 近 100 天进度与 LDC 看板、IM 摸鱼主题。",
   "host_permissions": [
     "https://linux.do/*",
     "https://raw.githubusercontent.com/*",
@@ -56,6 +57,13 @@
     "https://credit.linux.do/*",
     "https://api.openai.com/*",
     "https://api.deepseek.com/*",
+    "https://api.siliconflow.cn/*",
+    "https://openrouter.ai/*",
+    "https://dashscope.aliyuncs.com/*",
+    "https://ark.cn-beijing.volces.com/*",
+    "https://api.moonshot.cn/*",
+    "https://open.bigmodel.cn/*",
+    "https://api.groq.com/*",
     "https://generativelanguage.googleapis.com/*",
     "http://127.0.0.1/*",
     "http://localhost/*",
@@ -68,6 +76,10 @@
     "https://cdn.jsdelivr.net/*",
     "https://fastly.jsdelivr.net/*"
   ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
   "icons": {
     "128": "icons/icon128.png",
     "16": "icons/icon16.png",
@@ -78,12 +90,14 @@
   "permissions": [
     "storage",
     "tabs",
-    "sidePanel"
+    "sidePanel",
+    "alarms",
+    "notifications"
   ],
   "side_panel": {
     "default_path": "sidepanel.html"
   },
-  "version": "1.8.0",
+  "version": "1.9.0",
   "web_accessible_resources": [
     {
       "matches": [

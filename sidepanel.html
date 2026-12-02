@@ -18,17 +18,23 @@
     <div class="tabs">
       <button id="tab-top" class="active">最热</button>
       <button id="tab-new">最新</button>
+      <button id="tab-unread" title="已登录账号的未读跟踪帖">未读</button>
     </div>
     <div class="header-actions">
-      <button id="ai-summary-btn" class="ai-trigger" title="AI 速读当前帖子（Alt+S）"><span class="ai-trigger-spark">✦</span>AI 速读</button>
+      <button id="ai-summary-btn" class="ai-trigger" title="速读当前打开的帖子页（或直接点列表每项右侧 ✦ 免开帖速读）"><span class="ai-trigger-spark">✦</span>速读当前页</button>
       <button id="open-site" class="btn-ghost">论坛</button>
       <button id="refresh" class="btn-icon" title="刷新">↻</button>
     </div>
   </header>
+  <div id="cat-bar" class="cat-bar" hidden></div>
+  <div id="watch-bar" class="watch-bar" hidden></div>
   <div id="status"></div>
   <div id="read-bar"></div>
   <div id="ai-summary-result" hidden></div>
   <div id="list"></div>
+  <div id="load-more-wrap" class="load-more-wrap" hidden>
+    <button id="load-more-btn" type="button">加载下一页</button>
+  </div>
   <footer>
     <span id="time"></span>
   </footer>
@@ -37,11 +43,12 @@
 <section id="view-level" hidden>
   <div id="level-body"></div>
   <div style="padding:0 10px 14px">
-    <div class="btns" style="margin-top:0"><button id="level-refresh">刷新等级</button></div>
+    <div class="btns" style="margin-top:0"><button id="level-refresh">刷新等级与 LDC</button></div>
   </div>
 </section>
 
 <section id="view-favs" hidden>
+  <div id="fav-ai-holder"></div>
   <div id="fav-list"></div>
   <p class="empty" id="fav-empty">暂无收藏</p>
 </section>
@@ -68,59 +75,111 @@
         <option value="eye">护眼绿</option>
         <option value="moyu">摸鱼灰</option>
       </select>
-      <div class="btns" style="margin-top:4px"><button id="set-update-upstream">检查 IM 上游更新</button></div>
-      <div class="status-msg" id="upstream-version"></div>
     </details>
 
     <details open>
-      <summary>ReadBoost 自动读帖</summary>
+      <summary>AI 速读</summary>
+      <div class="field">
+        <div class="field-head"><span class="field-label">总结风格</span></div>
+        <select id="set-aiStyle" class="input">
+          <option value="brief">速读卡：结论 + 核心要点（推荐）</option>
+          <option value="deep">深度解读：额外提炼技术细节与数据</option>
+        </select>
+      </div>
+      <div class="field">
+        <div class="field-head">
+          <span class="field-label">快捷预设（兼容任意 OpenAI / NewAPI 公益站）</span>
+        </div>
+        <div class="preset-row">
+          <button type="button" class="preset-chip" id="set-ai-preset-deepseek">DeepSeek</button>
+          <button type="button" class="preset-chip" id="set-ai-preset-siliconflow">硅基流动</button>
+          <button type="button" class="preset-chip" id="set-ai-preset-openrouter">OpenRouter</button>
+          <button type="button" class="preset-chip" id="set-ai-preset-openai">OpenAI</button>
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-head"><span class="field-label">接口地址（Base URL）</span></div>
+        <input id="set-aiBaseUrl" class="input" type="text" placeholder="https://api.openai.com/v1 或公益站 /v1 地址">
+      </div>
+      <div class="field">
+        <div class="field-head"><span class="field-label">模型名称</span></div>
+        <input id="set-aiModel" class="input" type="text" placeholder="gpt-4o-mini / deepseek-chat">
+      </div>
+      <div class="field">
+        <div class="field-head"><span class="field-label">API Key</span></div>
+        <input id="set-aiKey" class="input" type="password" placeholder="sk-...">
+      </div>
+      <select id="set-aiProvider" hidden><option value="openai">openai</option></select>
+      <div class="btns">
+        <button id="set-test-ai" class="primary">授权并测试连接</button>
+        <button id="set-ai-clear-cache">清除速读缓存</button>
+      </div>
+      <div class="status-msg">提示：填第三方中转或公益站地址后，点一次“授权并测试连接”即可放行该域名。</div>
+    </details>
+
+    <details open>
+      <summary>蹲帖监控（福利 / 关键词提醒）</summary>
       <div class="switch-list">
-        <label class="switch-row"><span>启用自动读帖</span><input type="checkbox" id="set-readBoost"></label>
+        <label class="switch-row"><span>启用后台新帖监控（每 5 分钟）</span><input type="checkbox" id="set-watchEnabled"></label>
+        <label class="switch-row"><span>命中时弹出桌面通知</span><input type="checkbox" id="set-watchNotify"></label>
+      </div>
+      <div class="field">
+        <div class="field-head">
+          <span class="field-label">监控关键词（支持普通词或 /正则/）</span>
+          <button type="button" class="field-action" id="set-watch-preset">填入常用福利词</button>
+        </div>
+        <div class="chip-editor" data-target="set-watchKeywords" data-validate="keyword">
+          <div class="chip-list"></div>
+          <div class="chip-add">
+            <input type="text" placeholder="如：抽奖、公益、邀请码 或 /送码|福利/">
+            <button type="button">添加</button>
+          </div>
+        </div>
+        <textarea id="set-watchKeywords" hidden></textarea>
       </div>
       <div class="btns">
-        <button id="rb-start" class="primary">开始执行</button>
-        <button id="rb-stop" class="danger">停止</button>
-        <button id="rb-settings">参数设置</button>
+        <button type="button" id="watch-check-now" class="primary">立即检测一次</button>
+        <button type="button" id="watch-clear-hits">清空命中记录</button>
       </div>
-      <div class="status-msg" id="rb-status"></div>
+      <div class="status-msg" id="watch-status"></div>
     </details>
 
     <details open>
-      <summary>阅读与增强</summary>
+      <summary>阅读与摸鱼增强</summary>
       <div class="switch-list">
         <label class="switch-row"><span>点图标直接开侧边栏</span><input type="checkbox" id="set-openSidebarOnClick"></label>
         <label class="switch-row"><span>被 CF 拦截时后台自动过验证</span><input type="checkbox" id="set-autoCF"></label>
         <label class="switch-row"><span>页内悬浮侧栏</span><input type="checkbox" id="set-floatSidebar"></label>
         <label class="switch-row"><span>隐藏已读帖子</span><input type="checkbox" id="set-hideRead"></label>
         <label class="switch-row"><span>新标签页打开帖子</span><input type="checkbox" id="set-newTab"></label>
-        <label class="switch-row"><span>显示创建时间</span><input type="checkbox" id="set-showTime"></label>
-        <label class="switch-row"><span>显示楼层号</span><input type="checkbox" id="set-showFloor"></label>
-        <label class="switch-row"><span>隐藏签名图</span><input type="checkbox" id="set-hideSignature"></label>
-        <label class="switch-row"><span>隐藏帖子图片</span><input type="checkbox" id="set-hideImages"></label>
-        <label class="switch-row"><span>老板键 Alt+M</span><input type="checkbox" id="set-bossKey"></label>
-        <label class="switch-row"><span>隐私模式</span><input type="checkbox" id="set-privacy"></label>
+        <label class="switch-row"><span>列表显示发帖时间</span><input type="checkbox" id="set-showTime"></label>
+        <label class="switch-row"><span>帖子页显示楼层号</span><input type="checkbox" id="set-showFloor"></label>
+        <label class="switch-row"><span>隐藏用户签名图</span><input type="checkbox" id="set-hideSignature"></label>
+        <label class="switch-row"><span>隐藏帖子内图片</span><input type="checkbox" id="set-hideImages"></label>
+        <label class="switch-row"><span>老板键 Alt+M（网页与侧边栏同步伪装）</span><input type="checkbox" id="set-bossKey"></label>
+        <label class="switch-row"><span>隐私模式（标题与头像伪装）</span><input type="checkbox" id="set-privacy"></label>
       </div>
     </details>
 
     <details>
       <summary>屏蔽与快捷回复</summary>
       <div class="field">
-        <div class="field-head"><span class="field-label">屏蔽用户</span></div>
-        <div class="chip-editor" data-target="set-blockUsers">
+        <div class="field-head"><span class="field-label">屏蔽用户（完整用户名精确匹配，不误伤子串）</span></div>
+        <div class="chip-editor" data-target="set-blockUsers" data-validate="user">
           <div class="chip-list"></div>
           <div class="chip-add">
-            <input type="text" placeholder="输入用户名，回车添加">
+            <input type="text" placeholder="输入用户名（可带 @），回车添加">
             <button type="button">添加</button>
           </div>
         </div>
         <textarea id="set-blockUsers" hidden></textarea>
       </div>
       <div class="field">
-        <div class="field-head"><span class="field-label">屏蔽关键词</span></div>
-        <div class="chip-editor" data-target="set-blockKeywords">
+        <div class="field-head"><span class="field-label">屏蔽关键词（支持普通词或 /正则/）</span></div>
+        <div class="chip-editor" data-target="set-blockKeywords" data-validate="keyword">
           <div class="chip-list"></div>
           <div class="chip-add">
-            <input type="text" placeholder="输入关键词，回车添加">
+            <input type="text" placeholder="输入关键词或 /aff|拼车/，回车添加">
             <button type="button">添加</button>
           </div>
         </div>
@@ -154,35 +213,34 @@
     </details>
 
     <details>
-      <summary>AI 总结</summary>
-      <div class="field">
-        <div class="field-head"><span class="field-label">总结风格</span></div>
-        <select id="set-aiStyle" class="input">
-          <option value="brief">速读卡：结论 + 要点（推荐）</option>
-          <option value="deep">深度解读：额外给关键细节</option>
-        </select>
+      <summary>ReadBoost 自动读帖（可选实验项）</summary>
+      <div class="switch-list">
+        <label class="switch-row"><span>注入 ReadBoost 模块（默认关闭）</span><input type="checkbox" id="set-readBoost"></label>
       </div>
-      <div class="field">
-        <div class="field-head"><span class="field-label">接口地址</span><button type="button" class="field-action" id="set-ai-preset-deepseek">填入 DeepSeek</button></div>
-        <input id="set-aiBaseUrl" class="input" type="text" placeholder="https://api.openai.com/v1">
+      <div class="btns">
+        <button id="rb-start" class="primary">开始执行</button>
+        <button id="rb-stop" class="danger">停止</button>
+        <button id="rb-settings">参数设置</button>
       </div>
+      <div class="status-msg" id="rb-status">注意：自动刷阅读记录可能违反社区规则导致限流或封号，默认不注入，请自行评估风险。</div>
+    </details>
+
+    <details>
+      <summary>自定义 CSS</summary>
       <div class="field">
-        <div class="field-head"><span class="field-label">模型</span><button type="button" class="field-action" id="set-ai-preset-openai">填入 OpenAI</button></div>
-        <input id="set-aiModel" class="input" type="text" placeholder="gpt-4o-mini">
+        <div class="field-head">
+          <span class="field-label">自定义论坛样式</span>
+          <button type="button" class="field-action" id="set-customCSS-example">填入示例</button>
+        </div>
+        <textarea id="set-customCSS" class="code-box" placeholder=".topic-list { font-size: 15px; }"></textarea>
       </div>
-      <div class="field">
-        <div class="field-head"><span class="field-label">API Key</span></div>
-        <input id="set-aiKey" class="input" type="password" placeholder="sk-...">
-      </div>
-      <select id="set-aiProvider" hidden><option value="openai">openai</option></select>
-      <div class="btns"><button id="set-test-ai" class="primary">测试连接</button><button id="set-ai-clear-cache">清除总结缓存</button></div>
     </details>
 
     <details open>
-      <summary>版本与更新</summary>
+      <summary>版本更新与配置备份</summary>
       <div class="field-head" style="margin-top:2px">
         <span class="field-label">当前版本</span>
-        <span id="ext-cur-ver" style="font-size:12px;font-weight:600;color:var(--accent)">v1.8.0</span>
+        <span id="ext-cur-ver" style="font-size:12px;font-weight:600;color:var(--accent)">v1.9.0</span>
       </div>
       <div class="btns" style="margin-top:6px">
         <button id="ext-check-update" class="primary">检查更新</button>
@@ -191,30 +249,25 @@
       <div class="btns" style="margin-top:8px">
         <button id="ext-export-backup">导出配置备份</button>
         <button id="ext-import-backup">导入配置备份</button>
-      </div>
-      <div class="status-msg" id="ext-backup-status" style="margin-top:4px">手动更新前先导出；换目录安装后导入即可恢复 AI Key、屏蔽、收藏和已读记录。备份文件含 API Key，请妥善保存。</div>
-      <div class="status-msg" id="ext-update-status"></div>
-    </details>
-
-    <details>
-      <summary>自定义 CSS 与备份</summary>
-      <div class="field">
-        <div class="field-head">
-          <span class="field-label">自定义样式</span>
-          <button type="button" class="field-action" id="set-customCSS-example">填入示例</button>
-        </div>
-        <textarea id="set-customCSS" class="code-box" placeholder=".topic-list { font-size: 15px; }"></textarea>
-      </div>
-      <div class="btns">
-        <button id="set-export">导出</button>
-        <button id="set-import">导入</button>
-        <button id="set-reset" class="danger">重置</button>
+        <button id="set-reset" class="danger">重置默认</button>
       </div>
       <input type="file" id="set-import-file" accept=".json" hidden>
+      <div class="status-msg" id="ext-backup-status" style="margin-top:6px">备份文件包含 AI Key、屏蔽与蹲帖规则、主题、收藏和已读记录，请妥善保存。</div>
+      <div class="status-msg" id="ext-update-status"></div>
     </details>
   </div>
 </section>
+<div id="boss-side-mask" class="boss-side-mask" hidden>
+  <div class="boss-mask-head">📋 今日待办备忘录</div>
+  <ul class="boss-mask-list">
+    <li>✓ 核对本周迭代排期与接口文档</li>
+    <li>□ 整理线上巡检记录并同步群组</li>
+    <li>□ 补充边界用例与回归验证清单</li>
+  </ul>
+  <button type="button" id="boss-side-exit" class="boss-mask-exit">恢复视图（Alt+M）</button>
+</div>
 <div id="set-saved"></div>
+<script src="utils.js"></script>
 <script src="ai-summary.js"></script>
 <script src="popup.js"></script>
 </body>
