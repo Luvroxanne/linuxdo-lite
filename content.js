@@ -343,6 +343,7 @@ function findComposerArea() {
 function insertQuickReply(text) {
   const area = findComposerArea();
   if (!area) return false;
+  if (!text) { area.focus(); return true; }
   const wasFocused = document.activeElement === area;
   area.focus();
   if (typeof area.setRangeText === 'function') {
@@ -401,14 +402,20 @@ function toggleQuickReplyPanel() {
   const old = document.getElementById('ld-qr-pop');
   if (old) { old.remove(); return; }
   const replies = getQuickReplies();
-  if (!replies.length) return;
   const pop = document.createElement('div');
   pop.id = 'ld-qr-pop';
   pop.dataset.sig = replies.join('\n');
   const head = document.createElement('div');
   head.className = 'ld-qr-head';
-  head.innerHTML = '<b>快捷回复</b><span>点一条自动填入回复框</span>';
+  head.innerHTML = '<b>快捷回复</b><span>点一条填入，或手动输入</span>';
   pop.appendChild(head);
+  const manual = document.createElement('button');
+  manual.type = 'button';
+  manual.className = 'ld-qr-item ld-qr-manual';
+  manual.textContent = '✏️ 手动输入（留空）';
+  manual.title = '打开回复框，自己打字';
+  manual.onclick = () => { pop.remove(); openQuickReply(''); };
+  pop.appendChild(manual);
   replies.forEach(txt => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -419,6 +426,11 @@ function toggleQuickReplyPanel() {
     pop.appendChild(b);
   });
   document.body.appendChild(pop);
+  const qrBtn = document.getElementById('ld-qr-btn');
+  if (qrBtn) {
+    const top = qrBtn.getBoundingClientRect().top;
+    pop.style.bottom = Math.max(12, Math.round(window.innerHeight - top + 8)) + 'px';
+  }
 }
 
 let qrOutsideBound = false;
@@ -434,7 +446,7 @@ function onQrDocClick(e) {
 function ensureQuickReplyEntry() {
   const isTopic = /^\/t\/[^/]+\/\d+/.test(location.pathname);
   const replies = getQuickReplies();
-  const on = isTopic && S.quickReplyBtn !== false && replies.length > 0;
+  const on = isTopic && S.quickReplyBtn !== false;
   let btn = document.getElementById('ld-qr-btn');
   if (!on) {
     if (btn) btn.remove();
@@ -447,9 +459,9 @@ function ensureQuickReplyEntry() {
     btn.id = 'ld-qr-btn';
     btn.type = 'button';
     btn.textContent = '快捷回复';
-    btn.title = '快捷回复：点一条自动填入回复框';
+    btn.title = '快捷回复：点一条填入，或手动输入';
     btn.onclick = toggleQuickReplyPanel;
-    document.body.appendChild(btn);
+    getFabStack().appendChild(btn);
   }
   if (!qrOutsideBound) { qrOutsideBound = true; document.addEventListener('click', onQrDocClick, true); }
   const pop = document.getElementById('ld-qr-pop');
@@ -478,7 +490,74 @@ function enhanceComposer() {
   area.parentElement.insertBefore(div, area);
 }
 
-// --- 固定按钮：回顶部 / 只看楼主 ---
+// --- 固定按钮：统一右侧栈，回顶部 / 只看楼主 / 收藏 ---
+function getFabStack() {
+  let el = document.getElementById('ld-fab-stack');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'ld-fab-stack';
+    document.body.appendChild(el);
+  }
+  return el;
+}
+
+function currentTopicInfo() {
+  const m = location.pathname.match(/\/t\/([^/]+)\/(\d+)/);
+  if (!m) return null;
+  const titleEl = document.querySelector('#topic-title h1, .fancy-title h1, h1');
+  let title = ((titleEl && titleEl.textContent) || document.title || '').trim();
+  title = title.replace(/\s*[-–|]\s*Linux\s*Do.*$/i, '').trim();
+  if (!title) title = '话题 ' + m[2];
+  return { id: Number(m[2]), slug: m[1], title, url: location.origin + '/t/' + m[1] + '/' + m[2] };
+}
+
+let favTopicKey = '';
+async function refreshFavBtn() {
+  const btn = document.getElementById('ld-fav-btn');
+  const info = currentTopicInfo();
+  if (!btn || !info) return;
+  const r = await chrome.storage.local.get('ld_favorites');
+  const on = (r.ld_favorites || []).some(f => String(f.id) === String(info.id));
+  btn.textContent = on ? '★ 已收藏' : '☆ 收藏';
+  btn.title = on ? '取消收藏当前页' : '收藏当前页';
+  btn.classList.toggle('on', on);
+}
+
+async function toggleFavorite() {
+  const info = currentTopicInfo();
+  if (!info) return;
+  const r = await chrome.storage.local.get('ld_favorites');
+  const favs = r.ld_favorites || [];
+  const i = favs.findIndex(f => String(f.id) === String(info.id));
+  if (i >= 0) favs.splice(i, 1);
+  else favs.unshift({ id: info.id, slug: info.slug, title: info.title, url: info.url });
+  await chrome.storage.local.set({ ld_favorites: favs });
+  refreshFavBtn();
+}
+
+function ensureFavoriteEntry() {
+  const info = currentTopicInfo();
+  let btn = document.getElementById('ld-fav-btn');
+  if (!info) {
+    if (btn) btn.remove();
+    favTopicKey = '';
+    return;
+  }
+  if (!btn) {
+    btn = document.createElement('button');
+    btn.id = 'ld-fav-btn';
+    btn.type = 'button';
+    btn.textContent = '☆ 收藏';
+    btn.title = '收藏当前页';
+    btn.onclick = toggleFavorite;
+    getFabStack().appendChild(btn);
+  }
+  if (favTopicKey !== String(info.id)) {
+    favTopicKey = String(info.id);
+    refreshFavBtn();
+  }
+}
+
 function ensureButtons() {
   if (!document.getElementById('ld-top-btn')) {
     const b = document.createElement('button');
@@ -486,7 +565,7 @@ function ensureButtons() {
     b.textContent = '↑';
     b.title = '回顶部';
     b.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
-    document.body.appendChild(b);
+    getFabStack().appendChild(b);
   }
   const isTopic = /^\/t\/[^/]+\/\d+/.test(location.pathname);
   let opBtn = document.getElementById('ld-op-btn');
@@ -501,7 +580,7 @@ function ensureButtons() {
         opBtn.textContent = onlyOPOn ? '只看楼主 ✓' : '只看楼主';
         enhancePosts();
       };
-      document.body.appendChild(opBtn);
+      getFabStack().appendChild(opBtn);
     }
     opBtn.style.display = '';
   } else if (opBtn) {
@@ -600,7 +679,7 @@ async function ensureFloatSidebar() {
   btn.textContent = 'L站';
   btn.title = '打开悬浮侧栏';
   btn.onclick = async () => { S.floatOpen = true; await chrome.storage.local.set({ ld_settings: S }); box.style.display = ''; btn.style.display = 'none'; loadFloatTopics(); };
-  document.body.appendChild(btn);
+  getFabStack().appendChild(btn);
   box.querySelectorAll('[data-k]').forEach(b => {
     b.onclick = () => { floatKind = b.dataset.k; box.querySelectorAll('[data-k]').forEach(x => x.classList.toggle('on', x === b)); loadFloatTopics(); };
   });
@@ -894,7 +973,7 @@ function ensureAiEntry() {
       btn.innerHTML = '<span class="ld-ai-spark">✦</span><span>AI 速读</span>';
       btn.title = 'AI 速读这篇帖子（Alt+S）';
       btn.addEventListener('click', () => openAiPanel(false));
-      document.body.appendChild(btn);
+      getFabStack().appendChild(btn);
     }
     btn.style.display = '';
   } else if (btn) {
@@ -1054,6 +1133,7 @@ function runAll() {
     ensureQuickReplyEntry();
     ensureButtons();
     ensureAiEntry();
+    ensureFavoriteEntry();
     applyPrivacy();
     ensureFloatSidebar();
     if (S.theme !== 'dingtalk' && S.theme !== 'feishu') {
@@ -1081,6 +1161,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) sche
 chrome.storage.onChanged.addListener((ch, area) => {
   if (area !== 'local') return;
   if (ch.ld_settings) loadSettings().then(runAll);
+  if (ch.ld_favorites) refreshFavBtn();
   if (ch.ld_boss_active) applyBossOverlay(!!ch.ld_boss_active.newValue);
 });
 loadSettings().then(runAll);

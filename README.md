@@ -6,7 +6,7 @@
 
 专为 **[LINUX DO](https://linux.do)** 打造的轻量、低内存 Chrome / Edge 浏览器扩展：原生侧边栏刷帖、板块快筛、**免开帖 AI 速读（自动提炼高赞评论并过滤前排水楼）**、福利/关键词蹲帖提醒、Lv3 近 100 天精确进度与 LDC 积分看板，以及钉钉/飞书/企微全链路摸鱼伪装。
 
-当前版本：**v1.9.0**
+当前版本：**v1.10.0**
 
 ---
 
@@ -97,7 +97,7 @@ node tests/auto-fetch.test.js
 node tests/lstation-features.test.js
 
 # 推送标签自动校验 manifest 版本并打包发布 GitHub Release
-git tag v1.9.0 && git push origin v1.9.0
+git tag v1.10.0 && git push origin v1.10.0
 ```
 
 ---

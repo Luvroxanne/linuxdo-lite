@@ -97,7 +97,7 @@
   "side_panel": {
     "default_path": "sidepanel.html"
   },
-  "version": "1.9.0",
+  "version": "1.10.0",
   "web_accessible_resources": [
     {
       "matches": [
